@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>净盘透明舱 ClearDisk — 安全无害、逐项科普的 C盘 / D盘 清理与空间透视站</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo">净</div>
+        <div>
+          <div class="brand-title">净盘透明舱 · ClearDisk</div>
+          <div class="brand-subtitle">每一项都讲清楚「是什么、为什么能删」的零黑盒 C/D 盘安全清理站</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="主功能导航">
+        <button type="button" class="nav-tab active" data-view="cleaner">🧹 定制 C/D 盘透明清理方案</button>
+        <button type="button" class="nav-tab" data-view="inspector">📂 浏览器免脚本文件夹快检</button>
+        <button type="button" class="nav-tab" data-view="guides">📘 Windows 官方无损瘦身百科</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 安全承诺横幅 -->
+    <section class="hero-banner">
+      <div>
+        <div class="hero-badge">🛡️ 100% 纯前端本地生成 · 拒绝流氓清理卫士与后台驻留</div>
+        <h1>不盲删一个未知文件，清楚看懂每一兆空间去哪了</h1>
+        <p>
+          告别动辄捆绑全家桶、乱删微信办公文件与注册表的“黑盒清理软件”。在这里勾选你需要清理或排查的 C 盘 / D 盘项目，
+          每一项均透明标明<strong>真实路径、产生原因、清理影响与禁忌场景</strong>，实时生成零加密、先预览后确认的原生回收站安全脚本。
+        </p>
+      </div>
+
+      <div class="pledge-grid">
+        <div class="pledge-item">
+          <strong>♻️ 100% 移入回收站兜底</strong>
+          <span>禁用永久硬删除指令，所有清理均走 Windows 回收站，随时可右键后悔还原。</span>
+        </div>
+        <div class="pledge-item">
+          <strong>👀 先扫描算大小，确认才动手</strong>
+          <span>第一阶段只统计体积与展示文件样本，必须由你亲手输入 Y 回车才执行。</span>
+        </div>
+        <div class="pledge-item">
+          <strong>🔒 严格保护密码与聊天文档</strong>
+          <span>浏览器仅清静态图片缓存；微信仅清纯临时缓存，100% 保留聊天记录与办公文件。</span>
+        </div>
+        <div class="pledge-item">
+          <strong>📖 源码全公开 + 白话解读</strong>
+          <span>零联网、零注册表修改，记事本打开即见完整中文注释，不懂代码也能逐段看懂。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 1：定制 C/D 盘透明清理方案 ==================== -->
+    <section id="view-cleaner" class="view-section active">
+      <!-- 快捷场景预设 -->
+      <div class="preset-bar">
+        <div class="preset-group">
+          <span class="preset-label">⚡ 快捷场景方案：</span>
+          <button type="button" class="preset-btn active" data-preset="recommended">✨ 推荐安全标配（新手首选）</button>
+          <button type="button" class="preset-btn" data-preset="cdrive_rescue">🚀 C 盘爆红深度瘦身</button>
+          <button type="button" class="preset-btn" data-preset="ddrive_focus">💿 D 盘大文件透视与查重</button>
+          <button type="button" class="preset-btn" data-preset="developer">💻 开发者缓存专场</button>
+          <button type="button" class="preset-btn" data-preset="readonly_all">🔍 全盘 100% 只读体检（一兆都不删）</button>
+        </div>
+        <button type="button" id="btnClearSelection" class="preset-btn" style="color:#64748b;">清空勾选</button>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- 左栏：分类筛选与逐项科普卡片 -->
+        <div>
+          <div id="categoryTabs" class="category-tabs"></div>
+
+          <div class="filter-legend-row">
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="搜索项目名称、路径或软件（如：微信、Temp、更新、查重、node_modules）..."
+            />
+            <div class="legend-pills">
+              <span class="pill pill-safe">🟢 放心清理（移入回收站）</span>
+              <span class="pill pill-confirm">🟡 建议核对预览（移入回收站）</span>
+              <span class="pill pill-readonly">🔵 纯只读体检（绝不删文件）</span>
+            </div>
+          </div>
+
+          <div id="itemsList" class="items-list"></div>
+        </div>
+
+        <!-- 右栏：透明脚本工作台与自动化安全审计 -->
+        <aside class="workbench-panel">
+          <div class="workbench-header">
+            <h2>🛠️ 透明清理方案工作台</h2>
+            <span id="selectedCounter" class="selected-counter">已选 0 项</span>
+          </div>
+
+          <div class="config-controls">
+            <div class="control-row">
+              <label for="optMode">安全执行模式</label>
+              <select id="optMode" class="control-select">
+                <option value="confirm_recycle">先扫描预览 -> 输入 Y 移入回收站</option>
+                <option value="readonly_scan">纯只读体检模式（绝不删改任何文件）</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <label for="optProtectDays">新文件保护期</label>
+              <select id="optProtectDays" class="control-select">
+                <option value="3" selected>自动跳过最近 3 天内新文件（推荐）</option>
+                <option value="7">自动跳过最近 7 天内新文件（更保守）</option>
+                <option value="1">自动跳过最近 24 小时内文件</option>
+                <option value="0">不限时间（仍会自动跳过占用中文件）</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <label for="optDataDrive">目标数据盘盘符</label>
+              <select id="optDataDrive" class="control-select">
+                <option value="D" selected>D: 盘（常规数据盘）</option>
+                <option value="E">E: 盘</option>
+                <option value="F">F: 盘</option>
+                <option value="G">G: 盘</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 实时静态安全自检 -->
+          <div class="audit-box">
+            <div class="audit-title">
+              <span>🛡️ 实时生成源码安全自检</span>
+              <span>100% 透明通过</span>
+            </div>
+            <div id="auditBadges" class="audit-badges"></div>
+          </div>
+
+          <!-- 白话解读 / 完整源码 切换 -->
+          <div class="preview-switcher">
+            <button type="button" class="preview-tab active" data-ptab="plain">📖 逐段白话解读（小白友好）</button>
+            <button type="button" class="preview-tab" data-ptab="code">💻 完整透明源码（可审计）</button>
+          </div>
+
+          <div id="previewContainer" class="preview-container"></div>
+
+          <!-- 下载与复制操作 -->
+          <div class="action-buttons">
+            <button type="button" id="btnDownloadBat" class="btn-primary">
+              ⬇️ 下载一键安全扫描脚本 (.bat 双击即用)
+            </button>
+            <div class="secondary-btns">
+              <button type="button" id="btnDownloadPs1" class="btn-secondary">📄 下载纯源码 (.ps1)</button>
+              <button type="button" id="btnCopyCode" class="btn-secondary">📋 复制透明源码</button>
+            </div>
+          </div>
+
+          <div id="adminRunHint" class="usage-tip-box"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：浏览器免脚本文件夹只读快检 ==================== -->
+    <section id="view-inspector" class="view-section">
+      <div class="inspector-card">
+        <div class="inspector-hero">
+          <div>
+            <div class="pill pill-readonly" style="margin-bottom:8px;">🔵 纯浏览器只读 API · 无需下载任何文件 · 零数据上传</div>
+            <h2>免脚本：直接在网页里为「下载目录」或「D 盘文件夹」做空间透视</h2>
+            <p>
+              不想运行任何脚本？点击右侧按钮，在系统弹窗中选择你的<strong>「下载 (Downloads)」</strong>或<strong>「D 盘任意文件夹」</strong>。
+              浏览器将以<strong>纯只读权限</strong>在本地内存中帮你揪出体积最大的前 25 个文件、文件类型占比，以及超过 30 天未清理的陈旧软件安装包！
+            </p>
+          </div>
+          <button type="button" id="btnPickFolder" class="btn-pick-folder">📂 选择本地文件夹开始只读体检</button>
+        </div>
+
+        <div id="inspectorStatus" class="inspector-status">
+          💡 准备就绪：支持选择 D 盘文件夹、桌面、下载目录等常规路径（注：浏览器安全沙箱默认禁止网页直接访问 C:\Windows 系统目录，清理系统深层缓存请使用第一个切页的透明脚本）。
+        </div>
+
+        <div id="inspectorResults" class="inspector-results">
+          <div id="inspectorSummary" class="stat-summary-grid"></div>
+          <div id="inspectorDistBar" class="dist-bar"></div>
+          <div id="inspectorCatGrid" class="cat-breakdown-grid"></div>
+          <div id="inspectorStaleWrap"></div>
+
+          <h3 style="font-size:16px;margin-bottom:6px;">🏆 该目录下最大的 Top 25 文件排行榜</h3>
+          <div class="file-table-wrap">
+            <table class="file-table">
+              <thead>
+                <tr>
+                  <th style="width:60px;">排名</th>
+                  <th>文件相对路径</th>
+                  <th style="width:170px;">文件性质说明</th>
+                  <th style="width:115px;">占用大小</th>
+                  <th style="width:120px;">修改日期</th>
+                </tr>
+              </thead>
+              <tbody id="inspectorTopFilesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：Windows 原生无损瘦身百科 ==================== -->
+    <section id="view-guides" class="view-section">
+      <div class="guides-grid" id="guidesGrid"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/knowledge-base.js"></script>
+  <script src="js/script-generator.js"></script>
+  <script src="js/folder-inspector.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
